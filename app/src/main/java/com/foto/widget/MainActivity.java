@@ -127,7 +127,7 @@ public class MainActivity extends AppCompatActivity {
     private void updateWidgets() {
         AppWidgetManager mgr = AppWidgetManager.getInstance(this);
         int[] ids = mgr.getAppWidgetIds(new ComponentName(this, PhotoWidgetProvider.class));
-        mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_flipper);
+        mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
         Intent intent = new Intent(this, PhotoWidgetProvider.class);
         intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
         intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);

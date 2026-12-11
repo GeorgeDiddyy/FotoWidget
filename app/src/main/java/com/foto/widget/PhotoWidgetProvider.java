@@ -20,22 +20,24 @@ public class PhotoWidgetProvider extends AppWidgetProvider {
             Intent svcIntent = new Intent(context, PhotoWidgetService.class);
             svcIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
             svcIntent.setData(Uri.parse(svcIntent.toUri(Intent.URI_INTENT_SCHEME)));
-            views.setRemoteAdapter(R.id.widget_flipper, svcIntent);
+            views.setRemoteAdapter(R.id.widget_list, svcIntent);
 
             views.setViewVisibility(R.id.widget_empty, hasPhotos ? View.GONE : View.VISIBLE);
-            views.setViewVisibility(R.id.widget_flipper, hasPhotos ? View.VISIBLE : View.GONE);
+            views.setViewVisibility(R.id.widget_list, hasPhotos ? View.VISIBLE : View.GONE);
 
             Intent openApp = new Intent(context, MainActivity.class);
-            PendingIntent piApp = PendingIntent.getActivity(context, 0, openApp, PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent piApp = PendingIntent.getActivity(context, appWidgetId, openApp,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.widget_empty, piApp);
 
             Intent fullIntent = new Intent(context, FullscreenActivity.class);
-            PendingIntent piFull = PendingIntent.getActivity(context, 1, fullIntent,
+            fullIntent.setPackage(context.getPackageName());
+            PendingIntent piFull = PendingIntent.getActivity(context, appWidgetId + 1000, fullIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
-            views.setPendingIntentTemplate(R.id.widget_flipper, piFull);
+            views.setPendingIntentTemplate(R.id.widget_list, piFull);
 
             appWidgetManager.updateAppWidget(appWidgetId, views);
-            appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_flipper);
+            appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list);
         }
     }
 }

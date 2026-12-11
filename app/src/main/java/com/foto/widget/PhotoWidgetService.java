@@ -33,15 +33,26 @@ public class PhotoWidgetService extends RemoteViewsService {
         @Override public void onDestroy() { photos.clear(); }
         @Override public int getCount() { return photos.size(); }
 
+        private Bitmap decodeSafe(String path, int maxDim) {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, o);
+            int sample = 1;
+            while ((o.outWidth / sample) > maxDim || (o.outHeight / sample) > maxDim) {
+                sample *= 2;
+            }
+            o.inJustDecodeBounds = false;
+            o.inSampleSize = Math.max(1, sample);
+            return BitmapFactory.decodeFile(path, o);
+        }
+
         @Override
         public RemoteViews getViewAt(int position) {
             RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_item);
             if (position < 0 || position >= photos.size()) return rv;
 
             File f = photos.get(position);
-            BitmapFactory.Options opts = new BitmapFactory.Options();
-            opts.inSampleSize = 2;
-            Bitmap bmp = BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
+            Bitmap bmp = decodeSafe(f.getAbsolutePath(), 700);
             if (bmp != null) rv.setImageViewBitmap(R.id.widget_item_image, bmp);
 
             Intent fill = new Intent();
